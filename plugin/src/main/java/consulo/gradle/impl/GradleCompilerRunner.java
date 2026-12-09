@@ -28,8 +28,11 @@ import consulo.process.ExecutionException;
 import consulo.process.ProcessHandler;
 import consulo.process.event.ProcessEvent;
 import consulo.process.event.ProcessListener;
+import consulo.process.ProcessOutputTypes;
 import consulo.project.Project;
+import consulo.util.dataholder.Key;
 import consulo.util.lang.Pair;
+import consulo.util.lang.StringUtil;
 import consulo.util.lang.ref.SimpleReference;
 import jakarta.annotation.Nonnull;
 import jakarta.inject.Inject;
@@ -111,10 +114,10 @@ public class GradleCompilerRunner implements CompilerRunner {
                 projectId = "";
             }
 
-            tasks.add(projectId + ":compileJava");
+            tasks.add(projectId + ":classes");
 
             if (compileScope.includeTestScope()) {
-                tasks.add(projectId + ":compileTestJava");
+                tasks.add(projectId + ":testClasses");
             }
         }
 
@@ -162,6 +165,8 @@ public class GradleCompilerRunner implements CompilerRunner {
         ExecutionEnvironment environment = pair.second;
 
         SimpleReference<ProcessHandler> ref = new SimpleReference<>();
+        SimpleReference<String> lastError = new SimpleReference<>();
+        GradleBuildOutputParser parser = new GradleBuildOutputParser(context);
 
         project.getMessageBus().connect(disposable).subscribe(ExecutionListener.class, new ExecutionListener() {
             @Override
@@ -178,12 +183,26 @@ public class GradleCompilerRunner implements CompilerRunner {
                 if (environment.equals(environmentLocal)) {
                     handler.addProcessListener(new ProcessListener() {
                         @Override
+                        public void onTextAvailable(ProcessEvent event, Key outputType) {
+                            parser.accept(event.getText());
+                            if (outputType == ProcessOutputTypes.STDERR) {
+                                // the last one is the description of the failure
+                                lastError.set(event.getText().trim());
+                            }
+                        }
+
+                        @Override
                         public void processTerminated(ProcessEvent event) {
                             if (event.getExitCode() == 0) {
                                 result.complete(null);
                             }
                             else {
-                                result.completeExceptionally(new Exception("Process exited wrong: " + event.getExitCode()));
+                                parser.flush();
+                                if (parser.getErrorCount() == 0) {
+                                    context.newError(GradleLocalize.gradleBuildFailed(StringUtil.notNullize(lastError.get()))).add();
+                                }
+                                // the build is over, and the errors tell it failed
+                                result.complete(null);
                             }
 
                             environmentLocal.getContentToReuse();

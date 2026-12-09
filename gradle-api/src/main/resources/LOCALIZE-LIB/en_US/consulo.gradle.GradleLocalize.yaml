@@ -59,3 +59,5 @@ gradle.codeInsight.action.add_maven_dependency.text:
   text: Add maven artifact dependency
 gradle.codeInsight.action.add_maven_dependency.description:
   text: Add selected maven artifact dependency to the project
+gradle.build.failed:
+  text: 'Gradle build failed: {0}'
