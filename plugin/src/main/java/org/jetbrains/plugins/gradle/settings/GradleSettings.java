@@ -52,7 +52,7 @@ public class GradleSettings extends AbstractExternalSystemSettings<GradleSetting
     @Nullable
     private String myGradleVmOptions;
     private boolean myIsOfflineWork;
-    private boolean myEnableCompilerOverride;
+    private boolean myEnableCompilerOverride = true;
 
     @Inject
     public GradleSettings(@Nonnull Project project) {
@@ -75,7 +75,7 @@ public class GradleSettings extends AbstractExternalSystemSettings<GradleSetting
         myServiceDirectoryPath = settings.getServiceDirectoryPath();
         myGradleVmOptions = settings.getGradleVmOptions();
         myIsOfflineWork = settings.isOfflineWork();
-        myEnableCompilerOverride = settings.isOfflineWork();
+        myEnableCompilerOverride = settings.isEnableCompilerOverride();
     }
 
     @SuppressWarnings("unchecked")
@@ -164,7 +164,7 @@ public class GradleSettings extends AbstractExternalSystemSettings<GradleSetting
         public String serviceDirectoryPath;
         public String gradleVmOptions;
         public boolean offlineWork;
-        public boolean enableCompilerOverride;
+        public boolean enableCompilerOverride = true;
 
         @Override
         @AbstractCollection(surroundWithTag = false, elementTypes = {GradleProjectSettings.class})

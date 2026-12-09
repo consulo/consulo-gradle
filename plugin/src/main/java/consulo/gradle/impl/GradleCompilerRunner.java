@@ -62,7 +62,8 @@ public class GradleCompilerRunner implements CompilerRunner {
     @Nonnull
     @Override
     public Result checkAvailable(@Nonnull DataContext dataContext) {
-        if (myGradleSettings.get().isEnableCompilerOverride()) {
+        GradleSettings settings = myGradleSettings.get();
+        if (settings.isEnableCompilerOverride() && !settings.getLinkedProjectsSettings().isEmpty()) {
             return YES;
         }
         return NO;
