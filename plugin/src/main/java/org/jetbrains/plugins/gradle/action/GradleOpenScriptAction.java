@@ -42,6 +42,6 @@ public class GradleOpenScriptAction extends AbstractGradleLinkedProjectAction im
             return;
         }
         OpenFileDescriptor descriptor = OpenFileDescriptorFactory.getInstance(project).builder(virtualFile).build();
-        FileEditorManager.getInstance(project).openTextEditor(descriptor, true);
+        FileEditorManager.getInstance(project).openTextEditorAsync(descriptor, true);
     }
 }
